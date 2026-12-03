@@ -131,8 +131,8 @@ async function html(body, status = 200, { fonts = true } = {}) {
       'Strict-Transport-Security': 'max-age=31536000',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       // fonts: false (the admin page) allows no third-party style or font hosts at all.
-      'Content-Security-Policy': `default-src 'self'; script-src 'self' ${hashes.join(' ')}; style-src 'self' 'unsafe-inline'${fonts ? ' https://api.fontshare.com' : ''}; ` +
-        `font-src ${fonts ? 'https://cdn.fontshare.com' : "'none'"}; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'`,
+      'Content-Security-Policy': `default-src 'self'; script-src 'self' ${hashes.join(' ')}; style-src 'self' 'unsafe-inline'${fonts ? ' https://fonts.googleapis.com' : ''}; ` +
+        `font-src ${fonts ? 'https://fonts.gstatic.com' : "'none'"}; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'`,
     },
   });
 }

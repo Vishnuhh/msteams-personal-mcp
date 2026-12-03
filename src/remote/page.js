@@ -1,9 +1,77 @@
-// Home page served at "/". Self-contained HTML, CSS and JS (only the Switzer font is external).
-// Art direction: "The sentence is the layout" (taste skill, seed 520265479): the frame inside
-// "Your Teams, [frame] in Claude." holds the one thing you need: the address to add, or your sign-in code.
-// Kept deliberately short: one screen to connect, three lines of how-to, three notes.
+// Home page served at "/". Self-contained HTML, CSS and JS (only the theme fonts are external).
+// Look and motion are shared in theme.js: light paper, the Soft Suave gradient, dot-matrix headlines.
+// The hero's right side is the product's own setup: pick your app, copy what to paste, follow three
+// steps. The same panel turns into the live sign-in code and then your personal URL.
+import { FONT_LINKS, BASE_CSS, FX_SCRIPT } from './theme.js';
 
 const escapeAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+// Per-app setup. "paste" is what the copy button copies: the address, or the full command.
+const APPS = {
+  claude: { name: 'Claude', paste: 'addr', steps: ['Open Settings, then Connectors.', 'Choose Add custom connector and paste the address.', 'Press Connect and approve with the code Microsoft shows you.'] },
+  code: { name: 'Claude Code', paste: 'cmd', steps: ['Run the command in a terminal.', 'In Claude Code, type /mcp and choose Authenticate.', 'Approve with the code Microsoft shows you.'] },
+  cursor: { name: 'Cursor', paste: 'addr', steps: ['Open Cursor Settings, then MCP, and add a server.', 'Choose HTTP and paste the address.', 'Sign in when Cursor asks, with the code Microsoft shows you.'] },
+  vscode: { name: 'VS Code', paste: 'addr', steps: ['Run MCP: Add Server from the Command Palette.', 'Choose HTTP and paste the address.', 'Sign in when VS Code asks, with the code Microsoft shows you.'] },
+};
+
+const CSS = `/* Hallmark · shape: Workbench · genre: modern-minimal · theme: custom (Soft Suave light: warm paper, logo navy, orange-to-pink gradient, Doto dot-matrix display) · job: try · draw: custom
+ * hero: Stage · nav: edge-aligned, logo, wordmark and two links · footer: one quiet row · imagery: the product, built live · signature: a dot-matrix headline that decodes over a dot field lit by the pointer, beside the setup panel that becomes your sign-in code
+ * axes: light/dot-matrix/chromatic-orange · posture: expressive · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V5 · weakest: R, three motions on one screen; each one stops after it lands except the slow beam, and all stop under reduced motion */
+/* Hallmark · waive 2b · the logo's own orange-to-pink ramp, 36 degrees of hue, on the headline and the code only · the brand gradient is the Soft Suave mark itself */
+/* Hallmark · dismissed 49 · the personal URL link is an underlined text button that may wrap on phones, never a pill that would clip */
+${BASE_CSS}
+.nav .lead-mark { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.nav .brand { display: flex; }
+.nav .brandlogo { height: 32px; width: auto; display: block; }
+.nav .brandsep { width: 1px; height: 20px; background: var(--color-rule-2); }
+
+.hero { position: relative; isolation: isolate; min-height: calc(100svh - 76px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--space-2xl) var(--gap-columns); padding-block: var(--space-2xl); }
+.pitch { display: grid; gap: var(--space-lg); justify-items: start; }
+.pitch h1 { max-width: 11ch; }
+.pitch .lead { font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); max-width: 30ch; }
+.alt { display: grid; gap: var(--space-sm); justify-items: start; }
+
+/* the setup panel */
+.tabs { position: relative; display: flex; flex-wrap: wrap; gap: var(--space-2xs); padding: var(--space-xs); background: var(--color-paper-3); }
+.tabs .ind { position: absolute; left: 0; top: 0; height: 40px; width: 0; border-radius: var(--radius-pill); background: var(--color-paper-2); box-shadow: var(--shadow-chip);
+  transform: translate(var(--tx, 0), var(--ty, 0)); transition: transform var(--dur-short) var(--ease-out); z-index: 0; }
+.tabs:not(.moved) .ind { transition: none; }
+.tab { position: relative; z-index: 1; min-height: 40px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-pill); background: none; color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; cursor: var(--cursor-pointer); transition: color var(--dur-micro) var(--ease-out); }
+.tab:hover { color: var(--color-ink); }
+.tab[aria-selected="true"] { color: var(--color-ink); }
+.tabs:not(.ready) .tab[aria-selected="true"] { background: var(--color-paper-2); box-shadow: 0 0 0 1px var(--color-rule-2); }
+.paste { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2xs) var(--space-md); }
+.paste .lbl { grid-column: 1 / -1; }
+.steps { list-style: none; margin: 0; display: grid; gap: var(--space-md); counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-sm); align-items: baseline; color: var(--color-ink-2); }
+.steps li::before { content: "0" counter(s); font-family: var(--font-dot); font-weight: 900; font-size: var(--text-lg); line-height: 1; background: linear-gradient(120deg, var(--color-orange), var(--color-pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ask { display: grid; gap: var(--space-2xs); background: var(--color-accent-soft); }
+.ask p { font-size: var(--text-lg); letter-spacing: -0.01em; }
+.code-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-md); }
+.flow { display: grid; gap: var(--space-sm); }
+.secret { margin: 0; padding: var(--space-sm) var(--space-md); border-radius: 10px; background: var(--color-paper-3); border: var(--rule-hair) solid var(--color-rule); white-space: pre-wrap; word-break: break-all; font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-ink); }
+.warn { color: var(--color-accent); font-size: var(--text-sm); font-weight: 500; }
+
+/* good to know: a record, one fact a row */
+.notes { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-lg) var(--gap-columns); padding-block: var(--space-3xl) var(--space-4xl); }
+.notes h2 { font-size: var(--text-section); max-width: 7ch; }
+.notes dl { margin: 0; }
+.notes .row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--space-2xs) var(--space-lg); }
+.notes dt { color: var(--color-muted); font-size: var(--text-sm); padding-top: var(--space-3xs); }
+.notes dd { margin: 0; color: var(--color-ink-2); max-width: 60ch; }
+
+@media (max-width: 60rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: var(--space-xl); padding-block: var(--space-xl) var(--space-2xl); }
+  .pitch h1 { max-width: 11ch; }
+  .notes { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-2xl) var(--space-3xl); }
+}
+@media (max-width: 40rem) {
+  .nav.branded .links { display: none; }
+  .paste { grid-template-columns: minmax(0, 1fr); }
+  .paste .btn { justify-self: stretch; }
+  .notes .row { grid-template-columns: minmax(0, 1fr); }
+}`;
 
 export function renderPage({ repoUrl = 'https://github.com/', version = '', accessCodeRequired = false, personalUrls = true, restricted = false, brand = null } = {}) {
   const repo = escapeAttr(repoUrl);
@@ -15,8 +83,11 @@ export function renderPage({ repoUrl = 'https://github.com/', version = '', acce
     ? (brand.url && /^https:\/\//.test(brand.url) ? `<a class="brand" href="${escapeAttr(brand.url)}" rel="noopener">${logo}</a>` : `<span class="brand">${logo}</span>`) + '<span class="brandsep" aria-hidden="true"></span>'
     : '';
   const access = accessCodeRequired
-    ? '<div class="access"><label for="accessCode">Team access code</label><input id="accessCode" autocomplete="off" spellcheck="false"></div>'
+    ? '<label class="field-in">Team access code<input id="accessCode" autocomplete="off" spellcheck="false"></label>'
     : '';
+  const tabs = Object.entries(APPS).map(([id, a], i) =>
+    `<button class="tab" type="button" role="tab" id="tab-${id}" data-app="${id}" aria-controls="how" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${a.name}</button>`).join('');
+  const steps = APPS.claude.steps.map((s) => `<li>${s}</li>`).join('');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -24,281 +95,165 @@ export function renderPage({ repoUrl = 'https://github.com/', version = '', acce
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teams Personal MCP</title>
 <meta name="description" content="Connect Claude, Cursor or VS Code to your personal Microsoft Teams.">
-<link rel="preconnect" href="https://api.fontshare.com">
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #ffffff; --surface: #f2f2f2; --ink: #0a0a0a; --muted: #5c5c5c;
-  --accent: #d92b21; --accent-press: #b8231b; --accent-ink: #ffffff;
-  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --step-statement: clamp(1.375rem, 1rem + 1.1vw, 2rem);
-  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
-  --step-display: clamp(2.75rem, 1rem + 5.4vw, 5.75rem);
-  --margin: clamp(16px, 2.2vw, 32px);
-  --radius: 4px;
-  --ease: cubic-bezier(.2,.7,.2,1);
-  --font: "Switzer", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-*, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--step-body)/1.5 var(--font); letter-spacing: -0.005em; }
-a { color: inherit; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-::selection { background: var(--accent); color: var(--accent-ink); }
-h1, h2 { font-weight: 600; letter-spacing: -0.04em; line-height: 0.95; margin: 0; }
-p { margin: 0; }
-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9em; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-.btn { display: inline-flex; align-items: center; justify-content: center; font: 500 var(--step-body)/1 var(--font); letter-spacing: -0.01em;
-  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius); padding: .9em 1.25em; cursor: pointer;
-  transition: transform .18s var(--ease), background-color .18s var(--ease); }
-.btn:hover { background: var(--accent-press); }
-.btn:active { transform: scale(.97); }
-.btn[disabled] { cursor: progress; opacity: .7; }
-.textbtn { font: inherit; background: none; border: 0; padding: .3em 0; color: var(--muted); cursor: pointer; text-decoration: underline;
-  text-underline-offset: .2em; text-decoration-thickness: 1px; transition: color .18s; }
-.textbtn:hover { color: var(--ink); }
-
-/* nav */
-.nav { display: flex; align-items: center; justify-content: space-between; padding: 18px var(--margin); }
-.nav .word { font-weight: 600; letter-spacing: -0.03em; text-decoration: none; }
-.nav .link { font-size: var(--step-small); font-weight: 500; text-decoration: none; transition: opacity .18s; }
-.nav .link:hover { opacity: .6; }
-[hidden] { display: none !important; }
-.nav .lead-mark { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.nav .brand { display: flex; }
-.nav .brandlogo { height: 40px; width: auto; display: block; }
-.nav .brandsep { width: 1px; height: 22px; background: currentColor; opacity: .2; }
-@media (max-width: 560px) {
-  .nav.branded > span:last-child { display: none; }
-  .nav .brandlogo { height: 32px; }
-}
-
-/* hero: one screen, the frame inside the sentence */
-.hero { min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; gap: clamp(36px, 6vw, 72px);
-  padding: 8px var(--margin) 40px; }
-.sentence { display: grid; grid-template-columns: 1fr minmax(0, 36vw) 1fr; align-items: center; column-gap: clamp(16px, 2vw, 32px); }
-.half { font-size: var(--step-display); font-weight: 600; letter-spacing: -0.045em; line-height: .95; white-space: nowrap; }
-.half.l { grid-column: 1; grid-row: 1; }
-.half.r { grid-column: 3; grid-row: 1; justify-self: end; text-align: right; }
-.frame { grid-column: 2; grid-row: 1; aspect-ratio: 16 / 9; background: var(--surface); border-radius: var(--radius);
-  display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: clamp(16px, 1.8vw, 28px); min-width: 0; }
-.frame .lbl { font-size: var(--step-small); color: var(--muted); }
-.frame .addr { font-weight: 600; letter-spacing: -0.02em; font-size: clamp(1.0625rem, 0.75rem + 0.8vw, 1.5rem); line-height: 1.15; overflow-wrap: anywhere; }
-.frame { container-type: inline-size; }
-/* The sign-in code: one line, no spaces, sized to the frame, selected whole on click, so copy-paste is exact. */
-.frame .code { font-weight: 600; letter-spacing: .06em; font-size: min(var(--step-head), 13cqi); line-height: 1; color: var(--accent);
-  font-variant-numeric: tabular-nums; white-space: nowrap; user-select: all; cursor: text; }
-.frame .code.done { color: var(--ink); letter-spacing: -0.03em; }
-.frame .copy { align-self: flex-start; font-size: var(--step-small); padding: .7em 1em; }
-.frame .lbl a { font-weight: 500; }
-.foot { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 16px; align-items: end; }
-.foot .lead { grid-column: 1 / 7; max-width: 40ch; }
-.foot .alt { grid-column: 8 / 13; justify-self: end; text-align: right; display: grid; gap: 4px; justify-items: end; }
-.status { font-size: var(--step-small); color: var(--muted); max-width: 38ch; min-height: 1.5em; }
-.access { display: grid; gap: 6px; justify-items: inherit; }
-.access label { font-size: var(--step-small); color: var(--muted); }
-.access input { font: 500 var(--step-body)/1.2 var(--font); padding: .7em .9em; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--ink); width: min(260px, 100%); }
-.access input:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-.status.err { color: var(--accent); }
-
-/* your personal URL (after sign-in) */
-.yours { background: var(--ink); color: #fff; padding: clamp(48px, 7vw, 96px) var(--margin); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 24px; }
-.yours[hidden] { display: none; }
-.yours h2 { grid-column: 1 / 6; font-size: var(--step-head); }
-.yours .box { grid-column: 7 / 13; display: grid; gap: 12px; }
-.yours pre { margin: 0; background: #1d1d1d; border-radius: var(--radius); padding: 16px; white-space: pre-wrap; word-break: break-all; font-size: var(--step-small); }
-.yours .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.yours .lightbtn { font: 500 var(--step-small)/1 var(--font); background: #fff; color: var(--ink); border: 0; border-radius: var(--radius); padding: .7em 1em; cursor: pointer; transition: transform .15s; }
-.yours .lightbtn:active { transform: scale(.96); }
-.yours p { color: #c9c9c9; font-size: var(--step-small); }
-
-/* connect + notes: short rows, heading left, content right */
-.rows { padding: clamp(72px, 9vw, 128px) var(--margin) 0; display: grid; gap: clamp(56px, 7vw, 96px); }
-.rowblock { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 16px; }
-.rowblock h2 { grid-column: 1 / 6; font-size: var(--step-statement); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; }
-.rowblock ul { grid-column: 7 / 13; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
-.rowblock li b { font-weight: 600; }
-
-/* footer: this server's address */
-.end { background: var(--accent); color: var(--accent-ink); margin-top: clamp(72px, 9vw, 128px); padding: 32px var(--margin) 24px; display: grid; gap: clamp(40px, 6vw, 72px); }
-.end .top { display: flex; justify-content: space-between; gap: 16px; font-size: var(--step-small); }
-.end .big { display: inline-block; font-weight: 600; letter-spacing: -0.05em; line-height: .92; text-decoration: none; white-space: nowrap; max-width: 100%; transition: opacity .2s; }
-.end .big:hover { opacity: .85; }
-.end .meta { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: var(--step-small); }
-
-.rise { animation: rise .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 80ms); }
-@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
-.reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(var(--i, 0) * 70ms); }
-.reveal.in { opacity: 1; transform: none; }
-.pulse { animation: pulse 1.6s var(--ease) infinite; }
-@keyframes pulse { 50% { opacity: .55; } }
-
-@media (max-width: 760px) {
-  .hero { min-height: 0; justify-content: flex-start; padding-top: 24px; }
-  .sentence { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
-  .half { font-size: 13vw; white-space: normal; }
-  .half.r { align-self: flex-end; }
-  .frame { aspect-ratio: auto; min-height: 200px; }
-  .foot { display: flex; flex-direction: column; align-items: stretch; }
-  .foot .alt { justify-items: start; text-align: left; justify-self: start; }
-  .yours h2, .yours .box, .rowblock h2, .rowblock ul { grid-column: 1 / -1; }
-  .end .top, .end .meta { flex-direction: column; }
-}
-@media (prefers-reduced-motion: reduce) { .rise, .pulse { animation: none; } .reveal { opacity: 1; transform: none; transition: none; } }
-</style>
+<meta name="theme-color" content="#fbf8f5">
+${FONT_LINKS}
+<style>${CSS}</style>
 </head>
 <body>
-<nav class="nav${brandMark ? ' branded' : ''}" aria-label="Main">
+<header class="container nav${brandMark ? ' branded' : ''}">
   <span class="lead-mark">${brandMark}<a class="word" href="/">Teams Personal MCP</a></span>
-  <span><a class="link" href="/changelog">Changelog</a> &nbsp; <a class="link" href="${repo}">Source on GitHub</a></span>
-</nav>
+  <nav class="links" aria-label="Main"><a href="/changelog">Changelog</a><a href="${repo}">Source</a></nav>
+</header>
 
-<main>
+<main class="container">
 <section class="hero" aria-labelledby="title">
-  <div class="sentence">
-    <h1 id="title" class="half l rise">Your Teams,<span class="sr"> in Claude</span></h1>
-    <div class="frame rise" style="--i:1" data-ui aria-live="polite" id="frame">
-      <span class="lbl" id="lbl">Add this address to your app as an MCP connector</span>
-      <span class="addr" id="addr">https://this-server/mcp</span>
-      <button class="btn copy" type="button" id="copyAddr">Copy address</button>
-    </div>
-    <span class="half r rise" style="--i:2" aria-hidden="true">in Claude.</span>
-  </div>
-  <div class="foot rise" style="--i:3">
-    <p class="lead">Use your personal Microsoft Teams (teams.live.com) from Claude, Cursor or VS Code. Your app asks you to sign in with a code at Microsoft. That's it.</p>
-    <div class="alt" id="alt">
+  <div class="field" aria-hidden="true"></div>
+  <div class="pitch">
+    <h1 id="title" class="dot" data-decode>Your Teams, in Claude.</h1>
+    <p class="lead rise" style="--i:2">Read and answer personal Teams chats from Claude, Cursor or VS Code.</p>
+    <div class="alt rise" style="--i:3" id="alt">
       ${access}
-      <button class="btn" type="button" id="invite" hidden>Accept your invite</button>
-      ${personalUrls ? `<button class="textbtn" type="button" id="start">App can't sign in? Get a personal URL</button>` : ''}
+      <button class="btn primary" type="button" id="invite" hidden>Accept your invite</button>
+      ${personalUrls ? `<button class="textbtn" type="button" id="start">App can’t sign in? Get a personal URL</button>` : ''}
       <p class="status" id="status" role="status"></p>
     </div>
   </div>
-</section>
 
-<section class="yours" id="yours" hidden aria-labelledby="yoursTitle">
-  <h2 id="yoursTitle">Your personal URL</h2>
-  <div class="box">
-    <pre id="mcpUrl"></pre>
-    <div class="row"><p>Treat it like a password. It is shown once.</p><button class="lightbtn" type="button" id="copyUrl">Copy URL</button></div>
+  <div class="panel beam rise" style="--i:1" id="panel">
+    <div class="tabs" role="tablist" aria-label="Your app" id="tabs"><span class="ind" id="ind" aria-hidden="true"></span>${tabs}</div>
+    <div id="how" role="tabpanel" aria-labelledby="tab-claude" class="panel-body">
+      <div class="cell paste">
+        <span class="lbl" id="pasteLbl">Address</span>
+        <code class="addr" id="paste">https://this-server/mcp</code>
+        <button class="btn primary" type="button" id="copy">Copy address</button>
+      </div>
+      <ol class="cell steps" id="steps">${steps}</ol>
+      <div class="cell ask"><span class="lbl">Then ask</span><p>What did I miss in Teams today?</p></div>
+    </div>
+    <div class="cell flow" id="flow" hidden aria-live="polite">
+      <span class="lbl" id="flowLbl">Your sign-in code</span>
+      <span class="reading" id="code"></span>
+      <div class="code-row"><span class="lbl" id="flowHint"></span><button class="btn" type="button" id="copyCode">Copy code</button></div>
+    </div>
+    <div class="cell flow" id="yours" hidden>
+      <span class="lbl">Your personal URL</span>
+      <pre class="secret" id="mcpUrl"></pre>
+      <div class="code-row"><span class="warn">Treat it like a password. It is shown once.</span><button class="btn primary" type="button" id="copyUrl">Copy URL</button></div>
+    </div>
   </div>
 </section>
 
-<div class="rows">
-  <section class="rowblock" aria-labelledby="connectTitle">
-    <h2 id="connectTitle">Connect in your app</h2>
-    <ul>
-      <li><b>Claude</b> · Settings, Connectors, Add custom connector, paste the address, Connect.</li>
-      <li><b>Claude Code</b> · <code>claude mcp add --transport http teams-personal <span class="host-mcp">https://this-server/mcp</span></code>, then <code>/mcp</code> and Authenticate.</li>
-      <li><b>Cursor, VS Code</b> · Add the address as an HTTP MCP server and sign in when asked.</li>
-    </ul>
-  </section>
-  <section class="rowblock" aria-labelledby="notesTitle">
-    <h2 id="notesTitle">Good to know</h2>
-    <ul>
-      <li>Personal Microsoft accounts only, not work or school Teams.</li>
-      ${restricted ? '<li>For invited people only: members of the team\'s Teams groups, or anyone with an invite link. Others are asked to wait for approval.</li>' : ''}
-      <li>Your password stays with Microsoft. The server keeps only an encrypted sign-in that your app's key unlocks.</li>
-      <li>To disconnect, ask your assistant to run <code>teams_logout</code> or remove the connector.</li>
-      <li>Claude can read files and pictures shared in your chats (Word, Excel, PowerPoint, text, images). It only reads; nothing is copied or stored on the server.</li>
-      <li>Usage is counted per person: which tools are used and how often. Your messages, chats and contacts are never recorded.</li>
-    </ul>
-  </section>
-</div>
+<section class="notes" aria-labelledby="notesTitle">
+  <h2 id="notesTitle">Good to know</h2>
+  <dl class="panel">
+    <div class="cell row"><dt>Accounts</dt><dd>Personal Microsoft accounts (teams.live.com) only, not work or school Teams.</dd></div>
+    ${restricted ? '<div class="cell row"><dt>Who can join</dt><dd>Invited people only: members of the team’s Teams groups, or anyone with an invite link. Others wait for approval.</dd></div>' : ''}
+    <div class="cell row"><dt>Your password</dt><dd>Stays with Microsoft. The server keeps only an encrypted sign-in, and only your app’s key can open it.</dd></div>
+    <div class="cell row"><dt>Files</dt><dd>Claude can read Word, Excel, PowerPoint, text and pictures shared in your chats. Nothing is copied or stored.</dd></div>
+    <div class="cell row"><dt>What is counted</dt><dd>Which tools you use and how often. Never your messages, chats or contacts.</dd></div>
+    <div class="cell row"><dt>Disconnect</dt><dd>Ask your assistant to run <code>teams_logout</code>, or remove the connector.</dd></div>
+  </dl>
+</section>
 </main>
 
-<footer class="end" aria-labelledby="endTitle">
-  <div class="top"><span>Teams Personal MCP${version ? ' ' + escapeAttr(version) : ''} · open source · not affiliated with Microsoft</span><a href="#title">Back to top</a></div>
-  <h2 id="endTitle" class="sr">This server</h2>
-  <a class="big" id="hostLine" href="/">this server</a>
-  <div class="meta"><a href="/changelog">Changelog</a><a href="${repo}">Source on GitHub</a><span>Runs on Cloudflare Workers</span></div>
+<footer class="container foot">
+  <span>Teams Personal MCP${version ? ` <span class="m">${escapeAttr(version)}</span>` : ''}. Open source, not affiliated with Microsoft.</span>
+  <nav aria-label="Footer"><a href="/changelog">Changelog</a><a href="${repo}">Source on GitHub</a><span>Runs on Cloudflare Workers</span></nav>
 </footer>
 
-<noscript><p style="padding:24px var(--margin)">This page needs JavaScript for the personal URL. Connectors work without it: add <b>/mcp</b> on this server to your app.</p></noscript>
+<noscript><p class="container status">This page needs JavaScript for copying and the personal URL. Connectors work without it: add <b>/mcp</b> on this server to your app.</p></noscript>
 
+<script>${FX_SCRIPT}</script>
 <script>
 (function () {
+  var APPS = ${JSON.stringify(APPS)};
   var $ = function (id) { return document.getElementById(id); };
-  var host = location.host, mcp = location.origin + '/mcp';
-  $('addr').textContent = mcp;
-  Array.prototype.forEach.call(document.querySelectorAll('.host-mcp'), function (n) { n.textContent = mcp; });
+  var mcp = location.origin + '/mcp', cmd = 'claude mcp add --transport http teams-personal ' + mcp;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function copy(text, btn, label) {
-    navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1500); });
+  function copy(text, btn) {
+    var label = btn.textContent;
+    navigator.clipboard.writeText(text).then(function () {
+      btn.textContent = 'Copied'; btn.classList.add('done');
+      setTimeout(function () { btn.textContent = label; btn.classList.remove('done'); }, 1500);
+    }, function () { status('Copy was blocked. Select the text and copy it by hand.', true); });
   }
-  $('copyAddr').addEventListener('click', function () { copy(mcp, $('copyAddr'), 'Copy address'); });
-  $('copyUrl').addEventListener('click', function () { copy($('mcpUrl').textContent, $('copyUrl'), 'Copy URL'); });
 
-  /* footer: the server's address, sized to fill the width (breaks after the first dot on phones) */
-  function fitHost() {
-    var el = $('hostLine'), dot = host.indexOf('.');
-    var narrow = innerWidth <= 760 && dot > 0 && dot < host.length - 1;
-    el.innerHTML = '';
-    el.appendChild(document.createTextNode(narrow ? host.slice(0, dot + 1) : host));
-    if (narrow) { el.appendChild(document.createElement('br')); el.appendChild(document.createTextNode(host.slice(dot + 1))); }
-    el.style.fontSize = '100px';
-    var cs = getComputedStyle(el.parentNode);
-    var w = el.parentNode.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
-    el.style.fontSize = Math.max(18, Math.min(220, 100 * (w * 0.96) / el.scrollWidth)) + 'px';
+  /* app picker: what to paste and the three steps follow the app you use (remembered on this device) */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab')), app = 'claude';
+  function slide() {
+    var t = document.querySelector('.tab[aria-selected="true"]'), ind = $('ind');
+    if (!t || !t.offsetWidth) return;
+    ind.style.width = t.offsetWidth + 'px';
+    ind.style.setProperty('--tx', t.offsetLeft + 'px'); ind.style.setProperty('--ty', t.offsetTop + 'px');
+    $('tabs').classList.add('ready');
   }
-  fitHost(); addEventListener('resize', fitHost);
-  if (document.fonts) document.fonts.ready.then(fitHost);
-
-  /* the short sections arrive in turn as they come into view */
-  var items = document.querySelectorAll('.rowblock h2, .rowblock li');
-  Array.prototype.forEach.call(items, function (n, k) { n.classList.add('reveal'); n.style.setProperty('--i', k % 4); });
-  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -8% 0px' }) : null;
-  Array.prototype.forEach.call(items, function (n) { io ? io.observe(n) : n.classList.add('in'); });
-
-  /* personal URL: the sign-in code takes the frame's place in the sentence */
-  var loginId = null, timer = null;
-  function status(msg, err) { var s = $('status'); s.textContent = msg; s.className = 'status' + (err ? ' err' : ''); }
-  function frame(label, big, cls, hint, copyText, copyLabel) {
-    var f = $('frame'); f.innerHTML = '';
-    var l = document.createElement('span'); l.className = 'lbl'; l.textContent = label; f.appendChild(l);
-    var b = document.createElement('span'); b.className = cls; b.textContent = big; f.appendChild(b);
-    if (hint) f.appendChild(hint);
-    if (copyText) {
-      var cl = copyLabel || 'Copy code';
-      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn copy'; btn.textContent = cl;
-      btn.addEventListener('click', function () { copy(copyText, btn, cl); });
-      f.appendChild(btn);
-    }
+  function pick(id, focus) {
+    if (!APPS[id]) return;
+    app = id;
+    tabs.forEach(function (t) { var on = t.dataset.app === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+    slide();
+    $('how').setAttribute('aria-labelledby', 'tab-' + id);
+    var a = APPS[id], isCmd = a.paste === 'cmd';
+    $('pasteLbl').textContent = isCmd ? 'Command' : 'Address';
+    $('paste').textContent = isCmd ? cmd : mcp;
+    $('copy').textContent = isCmd ? 'Copy command' : 'Copy address';
+    var ol = $('steps'); ol.innerHTML = '';
+    a.steps.forEach(function (s, k) { var li = document.createElement('li'); li.textContent = s; li.className = 'rise'; li.style.setProperty('--i', k); ol.appendChild(li); });
+    try { localStorage.setItem('app', id); } catch (e) {}
   }
+  tabs.forEach(function (t, k) {
+    t.addEventListener('click', function () { $('tabs').classList.add('moved'); pick(t.dataset.app); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (e.key === 'Home') d = -k; else if (e.key === 'End') d = tabs.length - 1 - k;
+      if (!d) return;
+      e.preventDefault(); $('tabs').classList.add('moved'); pick(tabs[(k + d + tabs.length) % tabs.length].dataset.app, true);
+    });
+  });
+  var saved = null; try { saved = localStorage.getItem('app'); } catch (e) {}
+  pick(saved && APPS[saved] ? saved : 'claude');
+  /* the marker follows each tab's size (the web font swapping in, a resize) without sliding; it slides only when you switch */
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(slide); ro.observe($('tabs')); tabs.forEach(function (t) { ro.observe(t); }); } else addEventListener('resize', slide);
+  $('copy').addEventListener('click', function () { copy($('paste').textContent, $('copy')); });
+  $('copyUrl').addEventListener('click', function () { copy($('mcpUrl').textContent, $('copyUrl')); });
+
+  /* personal URL and invites: the panel turns into the sign-in code, then the result */
+  var loginId = null, timer = null, btn = null, code = '';
+  function status(msg, err, wait) { var s = $('status'); s.textContent = msg; s.className = 'status' + (err ? ' err' : '') + (wait ? ' wait' : ''); }
+  function show(view) {
+    $('tabs').hidden = view !== 'how'; $('how').hidden = view !== 'how';
+    $('flow').hidden = view === 'how'; $('yours').hidden = view !== 'yours';
+    if (view === 'how') slide();
+  }
+  $('copyCode').addEventListener('click', function () { copy(code, $('copyCode')); });
+
   /* invite link (?invite=…): one sign-in grants access; the code is dropped from the address bar */
-  var invite = new URLSearchParams(location.search).get('invite'), btn = null;
+  var invite = new URLSearchParams(location.search).get('invite');
   if (invite) {
     history.replaceState(null, '', location.pathname);
     $('invite').hidden = false; if ($('start')) $('start').hidden = true;
     status('You are invited. Sign in once with your personal Microsoft account to get access.');
-  } else if (!$('start')) $('alt').hidden = true;
+  } else if (!$('start') && !$('accessCode')) $('alt').hidden = true;
   if ($('start')) $('start').addEventListener('click', function () { begin($('start'), null); });
   $('invite').addEventListener('click', function () { begin($('invite'), invite); });
 
   async function begin(b, inv) {
-    btn = b; btn.disabled = true; status('Asking Microsoft for a code…');
+    btn = b; btn.disabled = true; status('Asking Microsoft for a code', false, true);
     try {
-      var code = $('accessCode') ? $('accessCode').value : '';
-      var r = await fetch('/api/login/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accessCode: code, invite: inv }) });
+      var access = $('accessCode') ? $('accessCode').value : '';
+      var r = await fetch('/api/login/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accessCode: access, invite: inv }) });
       var j = await r.json();
       if (!r.ok) throw new Error(j.error || 'Could not start sign-in.');
-      loginId = j.loginId;
-      var c = String(j.userCode);
-      var hint = document.createElement('span'); hint.className = 'lbl';
+      loginId = j.loginId; code = String(j.userCode);
+      $('code').className = 'reading'; window.dotCode($('code'), code); $('copyCode').hidden = false;
+      $('flowLbl').textContent = 'Your sign-in code';
       var a = document.createElement('a'); a.href = j.verificationUrl; a.target = '_blank'; a.rel = 'noopener';
       a.textContent = j.verificationUrl.replace(/^https?:\\/\\//, '');
-      hint.appendChild(document.createTextNode('Enter it at ')); hint.appendChild(a);
-      frame('Your sign-in code', c, 'code', hint, c);
-      $('frame').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-      status('Waiting for you to approve at Microsoft…');
-      $('status').classList.add('pulse');
+      $('flowHint').textContent = 'Enter it at '; $('flowHint').appendChild(a);
+      show('flow');
+      $('panel').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      status('Waiting for you to approve at Microsoft. This page updates by itself', false, true);
       schedule(j.interval);
     } catch (e) { status(e.message, true); btn.disabled = false; }
   }
@@ -310,21 +265,19 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
       if (j.status === 'approved') return done(j);
       if (j.status === 'pending') return schedule(j.interval || 5);
       throw new Error(j.error || 'Sign-in failed.');
-    } catch (e) { $('status').classList.remove('pulse'); status(e.message, true); btn.disabled = false; }
+    } catch (e) { status(e.message, true); btn.disabled = false; }
   }
   function done(j) {
-    $('status').classList.remove('pulse');
     if (j.accessGranted) {
-      frame('You have access. Add this address to your app as an MCP connector', mcp, 'addr', null, mcp, 'Copy address');
-      $('invite').hidden = true;
-      status('Done. Add the address in Claude, Claude Code, Cursor or VS Code and sign in there.');
+      show('how'); $('invite').hidden = true;
+      status('Done. You have access: pick your app on the right and follow the three steps.');
       return;
     }
-    frame('Signed in', 'Connected', 'code done');
-    status('Your personal URL is below.');
+    $('code').removeAttribute('aria-label'); $('code').textContent = 'Connected'; $('code').className = 'reading done'; $('copyCode').hidden = true;
+    $('flowLbl').textContent = 'Signed in'; $('flowHint').textContent = 'Your personal URL is below.';
     $('mcpUrl').textContent = j.mcpUrl;
-    var y = $('yours'); y.hidden = false;
-    y.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    show('yours');
+    status('Signed in. Copy your personal URL into your app.');
   }
 })();
 </script>
