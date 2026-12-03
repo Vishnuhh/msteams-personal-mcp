@@ -27,11 +27,11 @@ export const CURSOR_CSS = `
 html { cursor: var(--cursor); }
 a[href], button:not([disabled]), [role="tab"], summary, select, label:has(input[type="checkbox"]) { cursor: var(--cursor-pointer); }
 input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text; }
-/* trail: a slide of dots from orange to pink that follows the pointer, and a dotted ring on click */
-.trail { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
-.trail i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; will-change: transform;
+/* cursor trail (a unique class: pages use .trail for their own lists): a slide of dots from orange to pink that follows the pointer, and a dotted ring on click */
+.cursor-trail { position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; }
+.cursor-trail i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; will-change: transform;
   background: color-mix(in oklab, var(--cur-orange) calc(100% - var(--k) * 15%), var(--cur-pink)); opacity: calc(0.75 - var(--k) * 0.1); }
-.trail b { position: absolute; width: 44px; height: 44px; translate: -50% -50%; border-radius: 50%; border: 2px dotted var(--cur-orange); animation: burst 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.cursor-trail b { position: absolute; width: 44px; height: 44px; translate: -50% -50%; border-radius: 50%; border: 2px dotted var(--cur-orange); animation: burst 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 @keyframes burst { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 `;
 
@@ -40,7 +40,7 @@ export const CURSOR_SCRIPT = `
 (function () {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
   var N = 6, dots = [], x = -50, y = -50, running = false, root = document.documentElement;
-  var layer = document.createElement('div'); layer.className = 'trail'; layer.setAttribute('aria-hidden', 'true');
+  var layer = document.createElement('div'); layer.className = 'cursor-trail'; layer.setAttribute('aria-hidden', 'true');
   for (var i = 0; i < N; i++) { var d = document.createElement('i'); d.style.setProperty('--k', i); layer.appendChild(d); dots.push({ el: d, x: -50, y: -50 }); }
   document.body.appendChild(layer);
   function tick() {
