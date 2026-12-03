@@ -2,10 +2,14 @@
 // Parses only the small format CHANGELOG.md uses: "## [x.y.z] - YYYY-MM-DD", a summary line,
 // "### Section" headings and "- " bullets with `code`, **bold** and [links](https://...).
 
+import { FONT_LINKS, BASE_CSS } from './theme.js';
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function inline(text) {
   return esc(text)
+    .replace(/(\w)'(\w)/g, '$1’$2')
+    .replace(/&quot;([^&]+?)&quot;/g, '“$1”')
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
@@ -35,45 +39,33 @@ export function parseChangelog(md) {
   return releases;
 }
 
-const CSS = `
-:root { --bg:#ffffff; --surface:#f2f2f2; --ink:#0a0a0a; --muted:#5c5c5c; --accent:#d92b21; --accent-ink:#ffffff;
-  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem); --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-  --step-statement: clamp(1.375rem, 1rem + 1.1vw, 2rem); --step-display: clamp(2.75rem, 1rem + 5.4vw, 5.75rem);
-  --margin: clamp(16px, 2.2vw, 32px); --radius: 4px; --ease: cubic-bezier(.2,.7,.2,1);
-  --font: "Switzer", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--step-body)/1.5 var(--font); letter-spacing: -0.005em; }
-a { color: inherit; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9em; }
-.nav { display: flex; justify-content: space-between; align-items: center; padding: 18px var(--margin); }
-.nav .word { font-weight: 600; letter-spacing: -0.03em; text-decoration: none; }
-.nav .link { font-size: var(--step-small); font-weight: 500; text-decoration: none; }
-header { padding: clamp(48px, 8vw, 120px) var(--margin) clamp(40px, 6vw, 80px); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 16px; align-items: end; }
-h1 { grid-column: 1 / 8; margin: 0; font-size: var(--step-display); font-weight: 600; letter-spacing: -0.045em; line-height: .95; }
-header p { grid-column: 9 / 13; margin: 0; color: var(--muted); }
-.release { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 12px; padding: clamp(36px, 5vw, 64px) var(--margin); }
-.release:nth-child(odd) { background: var(--surface); }
-.release .v { grid-column: 1 / 5; }
-.release h2 { margin: 0; font-size: var(--step-statement); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
-.release .date { color: var(--muted); font-size: var(--step-small); }
-.release .live { display: inline-block; margin-left: 10px; vertical-align: middle; background: var(--accent); color: var(--accent-ink); font-size: var(--step-small); font-weight: 500; padding: 2px 8px; border-radius: var(--radius); }
-.release .body { grid-column: 5 / 13; display: grid; gap: 16px; }
-.release .summary { font-weight: 500; }
-.release h3 { margin: 0 0 6px; font-size: var(--step-small); font-weight: 600; color: var(--muted); }
-.release ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
-footer { padding: 32px var(--margin); font-size: var(--step-small); display: flex; justify-content: space-between; gap: 16px; }
-@media (max-width: 760px) {
-  header > *, .release .v, .release .body { grid-column: 1 / -1; }
-  footer { flex-direction: column; }
-}`;
+const CSS = `/* Hallmark · shape: Long Document · genre: modern-minimal · theme: custom (Soft Suave light, shared) · job: read · hero: Settled · signature: releases on one spine, versions as dot-matrix numbers · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H5 E4 S4 R5 V3 · weakest: P, a changelog only has to scan well; the spine and mono versions do that */
+/* Hallmark · waive 2b · the logo's own orange-to-pink ramp, 36 degrees of hue, on the version numbers only · the brand gradient is the Soft Suave mark itself */
+/* Hallmark · dismissed 58 · a changelog is a Long Document; every release note is the content readers came for */
+${BASE_CSS}
+header.top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-lg) var(--gap-columns); align-items: end; padding-block: var(--space-3xl) var(--space-2xl); }
+header.top h1 { max-width: 10ch; }
+header.top p { color: var(--color-ink-2); max-width: 40ch; }
+.trail { padding-bottom: var(--space-3xl); }
+.release { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-sm) var(--gap-columns); padding-block: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.release .v { display: grid; gap: var(--space-2xs); align-content: start; justify-items: start; border-left: var(--rule-hair) solid var(--color-rule-2); padding-left: var(--space-md); }
+.release h2 { font-size: clamp(1.75rem, 1.5vw + 1rem, 2.5rem); letter-spacing: 0; }
+.release .date { color: var(--color-muted); font-size: var(--text-sm); }
+.release .live { font-size: var(--text-xs); font-weight: 500; padding: var(--space-3xs) var(--space-xs); border: var(--rule-hair) solid var(--color-ok); border-radius: 4px; color: var(--color-ok); background: var(--color-ok-soft); }
+.release .body { display: grid; gap: var(--space-md); color: var(--color-ink-2); }
+.release .summary { color: var(--color-ink); font-weight: 500; font-size: var(--text-lg); letter-spacing: -0.01em; }
+.release h3 { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; letter-spacing: 0; color: var(--color-muted); margin-bottom: var(--space-2xs); }
+.release ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--space-2xs); }
+@media (max-width: 60rem) { header.top, .release { grid-template-columns: minmax(0, 1fr); } }`;
 
 export function renderChangelogPage({ markdown, liveVersion, repoUrl = 'https://github.com/' }) {
   const releases = parseChangelog(markdown);
   const rows = releases.map((r) => `
 <section class="release" id="v${esc(r.version)}" aria-labelledby="h${esc(r.version)}">
   <div class="v">
-    <h2 id="h${esc(r.version)}">v${esc(r.version)}${r.version === liveVersion ? '<span class="live">Live</span>' : ''}</h2>
+    <h2 class="dot" id="h${esc(r.version)}">v${esc(r.version)}</h2>
+    ${r.version === liveVersion ? '<span class="live">Live on this server</span>' : ''}
     <span class="date"><time datetime="${esc(r.date)}">${esc(new Date(r.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }))}</time></span>
   </div>
   <div class="body">
@@ -85,15 +77,15 @@ export function renderChangelogPage({ markdown, liveVersion, repoUrl = 'https://
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog · Teams Personal MCP</title>
 <meta name="description" content="What changed in each release of Teams Personal MCP.">
-<link rel="preconnect" href="https://api.fontshare.com"><link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#fbf8f5">
+${FONT_LINKS}
 <style>${CSS}</style></head>
 <body>
-<nav class="nav" aria-label="Main"><a class="word" href="/">Teams Personal MCP</a><a class="link" href="/">Connect</a></nav>
-<main>
-<header><h1>Changelog</h1><p>Every release, newest first. This server runs v${esc(liveVersion)}.</p></header>
-${rows}
+<header class="container nav"><a class="word" href="/">Teams Personal MCP</a><nav class="links" aria-label="Main"><a href="/">Connect</a><a href="${esc(repoUrl)}">Source</a></nav></header>
+<main class="container">
+<header class="top"><h1 class="dot">Changelog</h1><p>Every release, newest first. This server runs <span class="m">v${esc(liveVersion)}</span>.</p></header>
+<div class="trail">${rows}</div>
 </main>
-<footer><a href="${esc(repoUrl)}">Source on GitHub</a><span>Generated from CHANGELOG.md at deploy time</span></footer>
+<footer class="container foot"><a href="${esc(repoUrl)}">Source on GitHub</a><span>Generated from CHANGELOG.md at deploy time</span></footer>
 </body></html>`;
 }

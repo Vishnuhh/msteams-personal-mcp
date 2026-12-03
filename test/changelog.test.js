@@ -35,7 +35,7 @@ test('every release has a summary and at least one change, and no draft markers'
 test('the page shows every release and marks the live one', () => {
   const html = renderChangelogPage({ markdown: md, liveVersion: version });
   for (const r of releases) assert.match(html, new RegExp(`id="v${r.version.replace(/\./g, '\\.')}"`));
-  assert.match(html, /<span class="live">Live<\/span>/);
+  assert.match(html, /<span class="live">Live on this server<\/span>/);
   assert.doesNotMatch(html, /<script/i, 'changelog page needs no scripts');
 });
 
